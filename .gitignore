@@ -7,4 +7,3 @@ build/
 dist/
 data/output/*
 !data/output/.gitkeep
-*.csv
