@@ -15,15 +15,24 @@ class Extraction:
                 or len(reader.fieldnames) != len(required_fields)
                 or set(reader.fieldnames) != required_fields
             ):
-                raise ValueError("CSV must contain id, date, amount and product columns")
+                raise ValueError(
+                    "CSV must contain id, date, amount and product columns"
+                )
 
             for row in reader:
                 try:
-                    if None in row or any(value is None for value in row.values()):
+                    if None in row or any(
+                        value is None for value in row.values()
+                    ):
                         raise ValueError("Incorrect number of fields")
                     sales.append(
-                        Sale(row["id"], row["date"], float(row["amount"]), row["product"])
+                        Sale(
+                            row["id"], row["date"],
+                            float(row["amount"]), row["product"]
+                        )
                     )
                 except (TypeError, ValueError) as error:
-                    raise ValueError(f"Invalid sale at CSV line {reader.line_num}: {error}") from error
+                    raise ValueError(
+                        f"Invalid sale at CSV line {reader.line_num}: {error}"
+                    ) from error
         return sales

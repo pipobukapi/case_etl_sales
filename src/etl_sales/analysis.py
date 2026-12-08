@@ -12,4 +12,5 @@ class Analysis(Transformation):
     def calculate_average_sales(sales_data: list[Sale]) -> float:
         if not sales_data:
             return 0.0
-        return round(fsum(sale.get_amount() for sale in sales_data) / len(sales_data), 2)
+        total = fsum(sale.get_amount() for sale in sales_data)
+        return round(total / len(sales_data), 2)

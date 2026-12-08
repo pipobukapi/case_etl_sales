@@ -2,7 +2,9 @@ from datetime import date
 from math import isfinite
 
 class Sale:
-    def __init__(self, id: str, date: str, amount: float, product: str) -> None:
+    def __init__(
+        self, id: str, date: str, amount: float, product: str
+    ) -> None:
         self.set_id(id)
         self.set_date(date)
         self.set_amount(amount)
