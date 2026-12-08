@@ -8,6 +8,7 @@ import pytest
 
 from etl_sales import Analysis, Extraction, Loading, Transformation
 
+# Keep the original assignment datasets local for reproducible offline tests.
 FIXTURES = Path(__file__).parent / 'fixtures'
 
 def values(sales):
@@ -28,6 +29,7 @@ def by_date(sales):
 def filtered(by_date):
     return Transformation.filter_by_amount(by_date, 100, 1000)
 
+# Reproduce the assignment checks using sampled records and exact counts.
 def test_original_extraction(sales):
     assert len(sales) == 1000
     assert values(sales[5:105:25]) == [
@@ -59,6 +61,7 @@ def test_original_total(sales):
 def test_original_average(sales):
     assert Analysis.calculate_average_sales(sales) == 522.58
 
+# Compare parsed CSV values independently of the ETL extraction code.
 def csv_values(path):
     with path.open(encoding='utf-8-sig', newline='') as file:
         reader = csv.reader(file)
@@ -71,6 +74,7 @@ def test_original_loading(filtered, tmp_path):
     Loading.to_csv(filtered, output)
     expected = csv_values(FIXTURES / 'filtered_sales_cor.csv')
     assert expected[0] == ['id', 'date', 'amount', 'product']
+    # Verify the entire output, including column order and record sequence.
     assert csv_values(output) == expected
     assert values(Extraction.from_csv(output)) == expected[1]
 
@@ -80,8 +84,10 @@ def test_filtered_statistics(filtered):
 
 def test_full_cli(tmp_path):
     source = FIXTURES / 'sales_data.csv'
+    # Capture the source bytes to detect unintended modifications.
     original = source.read_bytes()
     output = tmp_path / 'filtered.csv'
+    # Launch the full command-line pipeline in a separate interpreter.
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'src'))
     result = subprocess.run(
         [sys.executable, '-m', 'etl_sales', '--input', str(source),

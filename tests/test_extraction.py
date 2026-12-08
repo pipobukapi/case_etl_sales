@@ -13,6 +13,7 @@ def test_from_csv_preserves_values_and_order(tmp_path):
         HEADER + '002,2023-01-22,117.53,"Product, 5"\n'
         '1,2023-04-25,35,Product 6\n', encoding="utf-8"
     )
+    # Check that leading zeros, quoted commas and row order survive parsing.
     sales = Extraction.from_csv(str(path))
     assert all(isinstance(sale, Sale) for sale in sales)
     assert [sale.get_id() for sale in sales] == ["002", "1"]
@@ -27,6 +28,7 @@ def test_header_only(tmp_path):
     path.write_text(HEADER, encoding="utf-8")
     assert Extraction.from_csv(path) == []
 
+# Column lookup must not depend on file extension, BOM or header order.
 def test_bom_and_reordered_columns(tmp_path):
     path = tmp_path / "sales.txt"
     path.write_text("product,amount,date,id\nТовар,10,2023-01-01,01\n", encoding="utf-8-sig")
@@ -55,6 +57,7 @@ def test_invalid_row(tmp_path, row):
     with pytest.raises(ValueError, match="line 2"):
         Extraction.from_csv(path)
 
+# Malformed quoting is handled by the strict CSV parser.
 def test_invalid_csv_syntax(tmp_path):
     path = tmp_path / "sales.csv"
     path.write_text(HEADER + '1,2023-01-01,10,"Product\n', encoding="utf-8")

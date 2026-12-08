@@ -4,6 +4,7 @@ from etl_sales import Sale, Transformation
 
 @pytest.fixture
 def sales():
+    # Use deliberately unsorted records with values on and outside both bounds.
     return [
         Sale("3", "2023-06-30", 1000, "A"),
         Sale("1", "2022-12-31", 500, "B"),
@@ -21,6 +22,7 @@ def test_filter_by_amount(sales):
     assert Transformation.filter_by_amount(sales, 100, 1000) == sales[:3]
 
 def test_sequential_filters(sales):
+    # Verify that chained filters preserve both the source and intermediate lists.
     original = sales.copy()
     dated = Transformation.filter_by_date(sales, "2023-01-01", "2023-06-30")
     result = Transformation.filter_by_amount(dated, 100, 1000)

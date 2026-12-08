@@ -11,6 +11,7 @@ from etl_sales.__main__ import main
 @pytest.fixture
 def input_file(tmp_path):
     path = tmp_path / "sales.csv"
+    # Include records on the boundaries and outside each default filter.
     path.write_text(
         "id,date,amount,product\n"
         "1,2023-01-01,100.0,A\n"
@@ -54,6 +55,7 @@ def test_custom_filters(input_file, tmp_path):
 def test_invalid_filters(input_file, tmp_path, capsys, options):
     output = tmp_path / "out.csv"
     assert main(["--input", str(input_file), "--output", str(output), *options]) == 1
+    # Invalid filters must fail before creating the destination file.
     assert not output.exists()
     assert "Error:" in capsys.readouterr().err
 
@@ -64,6 +66,7 @@ def test_missing_input(tmp_path, capsys):
     assert "Error:" in capsys.readouterr().err
 
 def test_same_file(input_file, capsys):
+    # Verify that rejecting the same path does not alter the source.
     original = input_file.read_bytes()
     assert main(["--input", str(input_file), "--output", str(input_file)]) == 1
     assert input_file.read_bytes() == original
@@ -72,6 +75,7 @@ def test_same_file(input_file, capsys):
 def test_module_entry_point(input_file, tmp_path):
     output = tmp_path / "out.csv"
     source = Path(__file__).resolve().parents[1] / "src"
+    # Run the module in a separate interpreter using the project source.
     env = dict(os.environ, PYTHONPATH=str(source))
     result = subprocess.run(
         [sys.executable, "-m", "etl_sales", "--input", str(input_file),

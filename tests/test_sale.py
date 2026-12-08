@@ -19,6 +19,7 @@ def test_constructor_and_getters(sale):
      ("amount", 100), ("product", "Товар")],
 )
 def test_setters(sale, attribute, value):
+    # Exercise each getter/setter pair through the same parameterized test.
     getattr(sale, f"set_{attribute}")(value)
     assert getattr(sale, f"get_{attribute}")() == value
     assert isinstance(sale.get_amount(), float)
@@ -35,6 +36,7 @@ def test_setters(sale, attribute, value):
 )
 def test_invalid_setter_preserves_value(sale, attribute, value, error):
     getter = getattr(sale, f"get_{attribute}")
+    # A rejected update must leave the previous value intact.
     previous = getter()
     with pytest.raises(error):
         getattr(sale, f"set_{attribute}")(value)

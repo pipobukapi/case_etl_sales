@@ -4,6 +4,7 @@ import pytest
 
 from etl_sales import Extraction, Loading, Sale
 
+# Use an unsorted input to verify header layout and record order.
 def test_to_csv_header_and_order(tmp_path):
     path = tmp_path / 'sales.csv'
     sales = [Sale('02', '2023-02-01', 12.5, 'B'),
@@ -16,6 +17,7 @@ def test_to_csv_header_and_order(tmp_path):
             ['01', '2023-01-01', '100.0', 'A'],
         ]
 
+# Round-trip Unicode, delimiters, quotes, embedded newlines and empty text.
 @pytest.mark.parametrize('product', ['Товар', 'A,B', 'A"B', 'A\nB', ''])
 def test_round_trip(tmp_path, product):
     path = tmp_path / 'sales.csv'
@@ -28,6 +30,7 @@ def test_round_trip(tmp_path, product):
     assert result[0].get_amount() == sale.get_amount()
     assert result[0].get_product() == sale.get_product()
 
+# An empty dataset must still produce a readable header-only CSV.
 def test_empty_sales(tmp_path):
     path = tmp_path / 'empty.csv'
     Loading.to_csv([], path)
